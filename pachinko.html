@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Anime RNG Hub – Blackjack, Poker, Slots & Pachinko</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      background:#050511;
+      color:#f5f5f5;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:10px;
+      user-select:none;
+    }
+    h1 { font-size:22px; margin-bottom:4px; }
+    p { font-size:12px; margin-bottom:6px; opacity:0.85; text-align:center; }
+
+    #layout {
+      display:flex;
+      gap:10px;
+      margin-top:6px;
+      max-width:1200px;
+      width:100%;
+      align-items:flex-start;
+    }
+
+    #leftPanel {
+      min-width:240px;
+      max-width:260px;
+      background:radial-gradient(circle at top left,#26263b 0,#11111b 55%,#05050b 100%);
+      border-radius:10px;
+      border:1px solid #333547;
+      padding:10px;
+      box-shadow:0 0 20px rgba(0,0,0,0.9);
+      font-size:12px;
+    }
+    #leftPanel h2 { font-size:16px; margin-bottom:4px; }
+    #statsBox {
+      margin-bottom:8px;
+      padding-bottom:6px;
+      border-bottom:1px solid #26263b;
+    }
+    #statsBox div { margin-bottom:2px; }
+
+    #betBox {
+      margin-bottom:8px;
+      padding:6px;
+      border-radius:8px;
+      border:1px solid #333547;
+      background:rgba(10,10,20,0.7);
+    }
+    .betRow {
+      display:flex;
+      align-items:center;
+      gap:4px;
+      margin-top:4px;
+    }
+    .betBtn {
+      flex:0 0 auto;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid #555;
+      background:#181825;
+      color:#f5f5f5;
+      font-size:11px;
+      cursor:pointer;
+      transition:background 0.1s,transform 0.05s,box-shadow 0.1s;
+    }
+    .betBtn:hover:not(:disabled) {
+      background:#25253a;
+      transform:translateY(-1px);
+      box-shadow:0 0 10px rgba(255,255,255,0.15);
+    }
+    .betBtn:disabled {
+      opacity:0.4;
+      cursor:not-allowed;
+      box-shadow:none;
+    }
+    #betValue {
+      flex:1;
+      text-align:center;
+      font-weight:600;
+    }
+
+    #gameButtons {
+      margin-bottom:8px;
+    }
+    .gameBtn {
+      width:100%;
+      margin-bottom:4px;
+      padding:6px 8px;
+      border-radius:999px;
+      border:1px solid #4a5068;
+      background:#181825;
+      color:#f5f5f5;
+      font-size:12px;
+      cursor:pointer;
+      text-align:left;
+      transition:background 0.1s,box-shadow 0.1s,border-color 0.1s,transform 0.05s;
+    }
+    .gameBtn:hover {
+      background:#24243a;
+      transform:translateY(-1px);
+      box-shadow:0 0 10px rgba(255,255,255,0.15);
+    }
+    .gameBtn.active {
+      background:linear-gradient(135deg,#2f3a6a,#141726);
+      border-color:#9dd4ff;
+      box-shadow:0 0 14px rgba(123,208,255,0.85);
+    }
+
+    #controlButtons {
+      margin-top:4px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .mainBtn {
+      width:100%;
+      padding:6px 8px;
+      border-radius:999px;
+      border:1px solid #7bd0ff;
+      background:linear-gradient(135deg,#2b7ab8,#13416a);
+      color:#f5f5f5;
+      cursor:pointer;
+      font-size:12px;
+      font-weight:600;
+      text-align:center;
+      box-shadow:0 0 12px rgba(60,160,255,0.7);
+      transition:filter 0.1s,transform 0.05s,box-shadow 0.1s,opacity 0.1s;
+    }
+    .mainBtn:hover:not(:disabled) {
+      filter:brightness(1.07);
+      transform:translateY(-1px);
+      box-shadow:0 0 14px rgba(90,190,255,0.9);
+    }
+    .mainBtn:disabled {
+      opacity:0.45;
+      cursor:not-allowed;
+      box-shadow:none;
+    }
+    #resetButton {
+      border-color:#ff9f9f;
+      background:linear-gradient(135deg,#b82b4a,#6a1324);
+      box-shadow:0 0 12px rgba(255,90,90,0.6);
+    }
+
+    #globalMessage {
+      margin-top:8px;
+      font-size:11px;
+      min-height:32px;
+    }
+
+    #rightPanel {
+      flex:1;
+      min-width:0;
+      background:radial-gradient(circle at top,#26263b 0,#11111b 55%,#05050b 100%);
+      border-radius:10px;
+      border:1px solid #333547;
+      padding:10px;
+      box-shadow:0 0 20px rgba(0,0,0,0.9);
+      font-size:12px;
+    }
+
+    .gameScreen {
+      display:none;
+    }
+    .gameScreen.active {
+      display:block;
+    }
+
+    /* Blackjack */
+    #game-blackjack h3,
+    #game-poker h3,
+    #game-slots h3,
+    #game-pachinko h3 {
+      font-size:16px;
+      margin-bottom:4px;
+    }
+    .sectionTitle {
+      margin-bottom:4px;
+      opacity:0.9;
+    }
+    .cardRow {
+      display:flex;
+      gap:4px;
+      margin:4px 0 6px 0;
+      flex-wrap:wrap;
+    }
+    .card {
+      border-radius:6px;
+      border:1px solid #ccc;
+      padding:4px 5px;
+      min-width:28px;
+      text-align:center;
+      font-size:12px;
+      background:#fdfdfd;
+      color:#111;
+    }
+    .card.red {
+      color:#b31212;
+    }
+    .handRowLabel {
+      font-size:12px;
+      margin-top:4px;
+      opacity:0.9;
+    }
+    .handLabel {
+      font-weight:600;
+    }
+    .gameButtonsRow {
+      display:flex;
+      gap:4px;
+      margin-top:4px;
+      margin-bottom:6px;
+      flex-wrap:wrap;
+    }
+    .smallBtn {
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid #555;
+      background:#181825;
+      color:#f5f5f5;
+      font-size:11px;
+      cursor:pointer;
+      transition:background 0.1s,transform 0.05s,box-shadow 0.1s,opacity 0.1s;
+    }
+    .smallBtn:hover:not(:disabled) {
+      background:#25253a;
+      transform:translateY(-1px);
+      box-shadow:0 0 10px rgba(255,255,255,0.15);
+    }
+    .smallBtn:disabled {
+      opacity:0.4;
+      cursor:not-allowed;
+      box-shadow:none;
+    }
+
+    /* Poker */
+    .poker-card {
+      position:relative;
+      cursor:pointer;
+    }
+    .poker-card.held::after {
+      content:"HOLD";
+      position:absolute;
+      bottom:-14px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:9px;
+      color:#9dffb0;
+    }
+
+    /* Slots */
+    #slotsReels {
+      display:flex;
+      justify-content:center;
+      gap:8px;
+      margin:10px 0;
+    }
+    .reelBox {
+      width:70px;
+      height:70px;
+      border-radius:10px;
+      border:2px solid #555;
+      background:#11121d;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+      box-shadow:0 0 8px rgba(0,0,0,0.7);
+    }
+
+    /* Pachinko */
+    #pachinkoCanvas {
+      display:block;
+      background:#050515;
+      image-rendering:pixelated;
+      border-radius:10px;
+      border:1px solid #333547;
+      box-shadow:0 0 16px rgba(0,0,0,0.9);
+    }
+    #pachinkoControls {
+      margin-top:6px;
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+
+    @media(max-width:900px){
+      #layout{
+        flex-direction:column;
+        align-items:center;
+      }
+      #leftPanel{
+        width:100%;
+        max-width:480px;
+      }
+      #rightPanel{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Anime RNG Hub</h1>
+  <p>
+    One balance, many games. Start with <b>500</b> credits and see how far you can go.<br>
+    Choose between Blackjack, Poker, Slots, and Pachinko.
+  </p>
+
+  <div id="layout">
+    <div id="leftPanel">
+      <h2>Run Info</h2>
+      <div id="statsBox">
+        <div id="balanceText">Balance: 500</div>
+        <div id="bestBalanceText">Best: 500</div>
+        <div id="roundText">Total Rounds: 0</div>
+      </div>
+
+      <div id="betBox">
+        <div><b>Bet Amount</b></div>
+        <div class="betRow">
+          <button id="betMinus" class="betBtn">-</button>
+          <div id="betValue">50</div>
+          <button id="betPlus" class="betBtn">+</button>
+        </div>
+        <div style="margin-top:4px;font-size:11px;opacity:0.85;">
+          Range: 10 – 200 (cannot exceed your balance).
+        </div>
+      </div>
+
+      <div id="gameButtons">
+        <button class="gameBtn active" data-game="blackjack">Blackjack</button>
+        <button class="gameBtn" data-game="poker">Poker</button>
+        <button class="gameBtn" data-game="slots">Slots</button>
+        <button class="gameBtn" data-game="pachinko">Pachinko</button>
+      </div>
+
+      <div id="controlButtons">
+        <button id="resetButton" class="mainBtn">Reset Balance</button>
+      </div>
+
+      <div id="globalMessage">Pick a game to start.</div>
+    </div>
+
+    <div id="rightPanel">
+      <!-- Blackjack -->
+      <div id="game-blackjack" class="gameScreen active">
+        <h3>Blackjack</h3>
+        <div class="sectionTitle">Try to reach 21 without busting. Dealer hits to 17.</div>
+
+        <div class="handRowLabel">
+          <span class="handLabel">Dealer:</span>
+          <span id="bj-dealer-total"></span>
+        </div>
+        <div id="bj-dealer-cards" class="cardRow"></div>
+
+        <div class="handRowLabel">
+          <span class="handLabel">You:</span>
+          <span id="bj-player-total"></span>
+        </div>
+        <div id="bj-player-cards" class="cardRow"></div>
+
+        <div id="bj-status" style="margin:4px 0 6px 0;"></div>
+
+        <div class="gameButtonsRow">
+          <button id="bj-deal" class="smallBtn">Deal</button>
+          <button id="bj-hit" class="smallBtn" disabled>Hit</button>
+          <button id="bj-stand" class="smallBtn" disabled>Stand</button>
+        </div>
+      </div>
+
+      <!-- Poker -->
+      <div id="game-poker" class="gameScreen">
+        <h3>Poker (Video Poker)</h3>
+        <div class="sectionTitle">
+          5-card draw. Choose cards to hold, then draw. Payouts: Pair Jacks+ (1x), Two Pair (2x),
+          3K (3x), Straight (4x), Flush (6x), Full House (9x), 4K (25x), Straight Flush (50x), Royal (100x).
+        </div>
+
+        <div class="handRowLabel">
+          <span class="handLabel">Your Hand:</span>
+          <span id="vp-hand-name"></span>
+        </div>
+        <div id="vp-cards" class="cardRow"></div>
+
+        <div id="vp-status" style="margin:4px 0 6px 0;"></div>
+
+        <div class="gameButtonsRow">
+          <button id="vp-deal" class="smallBtn">Deal</button>
+          <button id="vp-draw" class="smallBtn" disabled>Draw</button>
+        </div>
+      </div>
+
+      <!-- Slots -->
+      <div id="game-slots" class="gameScreen">
+        <h3>Slots</h3>
+        <div class="sectionTitle">
+          Simple 3-reel slot. 3-of-a-kind or certain combos pay out. Pure RNG.
+        </div>
+
+        <div id="slotsReels">
+          <div class="reelBox" id="slot-r1">?</div>
+          <div class="reelBox" id="slot-r2">?</div>
+          <div class="reelBox" id="slot-r3">?</div>
+        </div>
+
+        <div id="slots-status" style="margin-bottom:6px;"></div>
+
+        <div class="gameButtonsRow">
+          <button id="slots-spin" class="smallBtn">Spin</button>
+        </div>
+      </div>
+
+      <!-- Pachinko -->
+      <div id="game-pachinko" class="gameScreen">
+        <h3>Pachinko RNG</h3>
+        <div class="sectionTitle">
+          Drop a ball through the pegs. It lands in a multiplier slot at the bottom.
+        </div>
+        <canvas id="pachinkoCanvas" width="700" height="520"></canvas>
+        <div id="pachinkoControls">
+          <button id="pachinko-drop" class="smallBtn">Drop Ball</button>
+          <button id="pachinko-reset" class="smallBtn">Reset Ball</button>
+        </div>
+        <div id="pachinko-status" style="margin-top:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * GLOBAL STATE
+     ***********************/
+    let balance = 500;
+    let bestBalance = 500;
+    let totalRounds = 0;
+    let bet = 50;
+    let currentGame = "blackjack";
+
+    const balanceText = document.getElementById("balanceText");
+    const bestBalanceText = document.getElementById("bestBalanceText");
+    const roundText = document.getElementById("roundText");
+    const betValueEl = document.getElementById("betValue");
+    const betMinus = document.getElementById("betMinus");
+    const betPlus = document.getElementById("betPlus");
+    const resetButton = document.getElementById("resetButton");
+    const globalMessage = document.getElementById("globalMessage");
+    const gameButtons = [...document.querySelectorAll(".gameBtn")];
+    const gameScreens = {
+      blackjack: document.getElementById("game-blackjack"),
+      poker: document.getElementById("game-poker"),
+      slots: document.getElementById("game-slots"),
+      pachinko: document.getElementById("game-pachinko"),
+    };
+
+    function setGlobalMessage(text, color="#f5f5f5") {
+      globalMessage.textContent = text;
+      globalMessage.style.color = color;
+    }
+
+    function clampBet() {
+      if (bet < 10) bet = 10;
+      if (bet > 200) bet = 200;
+      if (bet > balance) bet = Math.max(10, Math.floor(balance));
+    }
+
+    function updateGlobalUI() {
+      balanceText.textContent = "Balance: " + Math.floor(balance);
+      bestBalanceText.textContent = "Best: " + Math.floor(bestBalance);
+      roundText.textContent = "Total Rounds: " + totalRounds;
+      betValueEl.textContent = bet;
+      updateBetButtons();
+      updateGameButtonsState();
+    }
+
+    function updateBetButtons() {
+      betMinus.disabled = bet <= 10;
+      betPlus.disabled = bet >= 200 || bet >= balance;
+    }
+
+    function updateGameButtonsState() {
+      gameButtons.forEach(btn => {
+        const g = btn.getAttribute("data-game");
+        if (g === currentGame) btn.classList.add("active");
+        else btn.classList.remove("active");
+      });
+    }
+
+    betMinus.addEventListener("click", () => {
+      bet -= 10;
+      clampBet();
+      updateGlobalUI();
+    });
+
+    betPlus.addEventListener("click", () => {
+      bet += 10;
+      clampBet();
+      updateGlobalUI();
+    });
+
+    resetButton.addEventListener("click", () => {
+      balance = 500;
+      bestBalance = Math.max(bestBalance, balance);
+      totalRounds = 0;
+      bet = 50;
+      clampBet();
+      updateGlobalUI();
+      setGlobalMessage("Balance reset to 500.", "#9de3ff");
+      resetBlackjack();
+      resetPoker();
+      resetSlots();
+      pachinkoResetBall();
+    });
+
+    gameButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = btn.getAttribute("data-game");
+        switchGame(g);
+      });
+    });
+
+    function switchGame(gameId) {
+      currentGame = gameId;
+      for (const id in gameScreens) {
+        if (id === gameId) gameScreens[id].classList.add("active");
+        else gameScreens[id].classList.remove("active");
+      }
+      updateGameButtonsState();
+      setGlobalMessage("Now playing: " + gameId.charAt(0).toUpperCase() + gameId.slice(1));
+    }
+
+    /***********************
+     * BLACKJACK
+     ***********************/
+    const bjDealerTotalEl = document.getElementById("bj-dealer-total");
+    const bjPlayerTotalEl = document.getElementById("bj-player-total");
+    const bjDealerCardsEl = document.getElementById("bj-dealer-cards");
+    const bjPlayerCardsEl = document.getElementById("bj-player-cards");
+    const bjStatusEl = document.getElementById("bj-status");
+    const bjDealBtn = document.getElementById("bj-deal");
+    const bjHitBtn = document.getElementById("bj-hit");
+    const bjStandBtn = document.getElementById("bj-stand");
+
+    let bjState = {
+      deck: [],
+      playerHand: [],
+      dealerHand: [],
+      inRound: false,
+      finished: false,
+      hiddenDealerCard: true,
+      betAmount: 0
+    };
+
+    function createDeck() {
+      const suits = ["♠","♥","♦","♣"];
+      const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+      const deck = [];
+      for (const s of suits) {
+        for (const r of ranks) {
+          deck.push({rank:r,suit:s});
+        }
+      }
+      for (let i=deck.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [deck[i],deck[j]]=[deck[j],deck[i]];
+      }
+      return deck;
+    }
+
+    function handValue(hand) {
+      let total = 0;
+      let aces = 0;
+      for (const c of hand) {
+        if (c.rank === "A") {
+          total += 11;
+          aces++;
+        } else if (["K","Q","J"].includes(c.rank)) {
+          total += 10;
+        } else {
+          total += parseInt(c.rank,10);
+        }
+      }
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
+      }
+      return total;
+    }
+
+    function renderCard(c, hidden=false) {
+      const div = document.createElement("div");
+      div.className = "card";
+      const red = (c.suit === "♥" || c.suit === "♦");
+      if (red && !hidden) div.classList.add("red");
+      if (hidden) {
+        div.textContent = "🂠";
+      } else {
+        div.textContent = c.rank + c.suit;
+      }
+      return div;
+    }
+
+    function renderBlackjack() {
+      bjDealerCardsEl.innerHTML = "";
+      bjPlayerCardsEl.innerHTML = "";
+
+      bjState.dealerHand.forEach((c, idx) => {
+        const hidden = (idx === 1 && bjState.hiddenDealerCard && bjState.inRound);
+        bjDealerCardsEl.appendChild(renderCard(c, hidden));
+      });
+
+      bjState.playerHand.forEach(c => {
+        bjPlayerCardsEl.appendChild(renderCard(c,false));
+      });
+
+      if (bjState.hiddenDealerCard && bjState.inRound) {
+        const v = handValue([bjState.dealerHand[0]]);
+        bjDealerTotalEl.textContent = "(" + v + "+?)";
+      } else {
+        bjDealerTotalEl.textContent = handValue(bjState.dealerHand);
+      }
+      bjPlayerTotalEl.textContent = handValue(bjState.playerHand);
+
+      bjHitBtn.disabled = !bjState.inRound;
+      bjStandBtn.disabled = !bjState.inRound;
+    }
+
+    function resetBlackjack() {
+      bjState = {
+        deck: [],
+        playerHand: [],
+        dealerHand: [],
+        inRound:false,
+        finished:false,
+        hiddenDealerCard:true,
+        betAmount:0
+      };
+      bjDealerCardsEl.innerHTML="";
+      bjPlayerCardsEl.innerHTML="";
+      bjDealerTotalEl.textContent="";
+      bjPlayerTotalEl.textContent="";
+      bjStatusEl.textContent="";
+      bjHitBtn.disabled = true;
+      bjStandBtn.disabled = true;
+    }
+
+    bjDealBtn.addEventListener("click", () => {
+      if (balance < bet) {
+        setGlobalMessage("Not enough balance to bet that amount.", "#ff9f9f");
+        return;
+      }
+      balance -= bet;
+      totalRounds++;
+      bjState.deck = createDeck();
+      bjState.playerHand = [bjState.deck.pop(), bjState.deck.pop()];
+      bjState.dealerHand = [bjState.deck.pop(), bjState.deck.pop()];
+      bjState.inRound = true;
+      bjState.finished = false;
+      bjState.hiddenDealerCard = true;
+      bjState.betAmount = bet;
+      bjStatusEl.textContent = "Playing...";
+      renderBlackjack();
+      updateGlobalUI();
+
+      const playerVal = handValue(bjState.playerHand);
+      const dealerVal = handValue(bjState.dealerHand);
+      const playerBJ = (playerVal === 21 && bjState.playerHand.length === 2);
+      const dealerBJ = (dealerVal === 21 && bjState.dealerHand.length === 2);
+      if (playerBJ || dealerBJ) {
+        bjState.inRound = false;
+        bjState.hiddenDealerCard = false;
+        if (playerBJ && !dealerBJ) {
+          const win = Math.round(bjState.betAmount * 2.5);
+          balance += win;
+          bjStatusEl.textContent = "Blackjack! You win " + win + ".";
+          setGlobalMessage("Blackjack hit!", "#9dffb0");
+        } else if (dealerBJ && !playerBJ) {
+          bjStatusEl.textContent = "Dealer Blackjack. You lose.";
+          setGlobalMessage("Dealer got Blackjack.", "#ff9f9f");
+        } else {
+          const refund = bjState.betAmount;
+          balance += refund;
+          bjStatusEl.textContent = "Both Blackjack – push. Bet returned.";
+        }
+        bestBalance = Math.max(bestBalance, balance);
+        renderBlackjack();
+        updateGlobalUI();
+      }
+    });
+
+    bjHitBtn.addEventListener("click", () => {
+      if (!bjState.inRound) return;
+      bjState.playerHand.push(bjState.deck.pop());
+      renderBlackjack();
+      const val = handValue(bjState.playerHand);
+      if (val > 21) {
+        bjState.inRound = false;
+        bjState.hiddenDealerCard = false;
+        bjStatusEl.textContent = "Bust! You lose.";
+        setGlobalMessage("You busted in Blackjack.", "#ff9f9f");
+        renderBlackjack();
+      }
+      bestBalance = Math.max(bestBalance, balance);
+      updateGlobalUI();
+    });
+
+    bjStandBtn.addEventListener("click", () => {
+      if (!bjState.inRound) return;
+      bjState.inRound = false;
+      bjState.hiddenDealerCard = false;
+
+      while (handValue(bjState.dealerHand) < 17) {
+        bjState.dealerHand.push(bjState.deck.pop());
+      }
+      const playerVal = handValue(bjState.playerHand);
+      const dealerVal = handValue(bjState.dealerHand);
+
+      if (dealerVal > 21 || playerVal > dealerVal) {
+        const win = bjState.betAmount * 2;
+        balance += win;
+        bjStatusEl.textContent = "You win " + win + ".";
+        setGlobalMessage("Blackjack win!", "#9dffb0");
+      } else if (dealerVal === playerVal) {
+        balance += bjState.betAmount;
+        bjStatusEl.textContent = "Push. Bet returned.";
+      } else {
+        bjStatusEl.textContent = "Dealer wins. You lose.";
+        setGlobalMessage("Dealer wins in Blackjack.", "#ff9f9f");
+      }
+      bestBalance = Math.max(bestBalance, balance);
+      renderBlackjack();
+      updateGlobalUI();
+    });
+
+    /***********************
+     * VIDEO POKER
+     ***********************/
+    const vpCardsEl = document.getElementById("vp-cards");
+    const vpStatusEl = document.getElementById("vp-status");
+    const vpHandNameEl = document.getElementById("vp-hand-name");
+    const vpDealBtn = document.getElementById("vp-deal");
+    const vpDrawBtn = document.getElementById("vp-draw");
+
+    let vpState = {
+      deck: [],
+      hand: [],
+      held: [false,false,false,false,false],
+      inRound:false,
+      hasDealt:false,
+      betAmount:0
+    };
+
+    function resetPoker() {
+      vpState = {
+        deck:[],
+        hand:[],
+        held:[false,false,false,false,false],
+        inRound:false,
+        hasDealt:false,
+        betAmount:0
+      };
+      vpCardsEl.innerHTML = "";
+      vpStatusEl.textContent = "";
+      vpHandNameEl.textContent = "";
+      vpDrawBtn.disabled = true;
+    }
+
+    function renderPokerHand() {
+      vpCardsEl.innerHTML = "";
+      vpState.hand.forEach((c, idx) => {
+        const div = document.createElement("div");
+        div.className = "card poker-card";
+        const red = (c.suit === "♥" || c.suit === "♦");
+        if (red) div.classList.add("red");
+        if (vpState.held[idx]) div.classList.add("held");
+        div.textContent = c.rank + c.suit;
+        div.addEventListener("click", () => {
+          if (!vpState.hasDealt) return;
+          vpState.held[idx] = !vpState.held[idx];
+          renderPokerHand();
+        });
+        vpCardsEl.appendChild(div);
+      });
+    }
+
+    function evaluatePokerHand(hand) {
+      // returns {name, multiplier}
+      const ranksMap = { "2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"10":10,"J":11,"Q":12,"K":13,"A":14 };
+      const ranks = hand.map(c=>ranksMap[c.rank]).sort((a,b)=>a-b);
+      const suits = hand.map(c=>c.suit);
+      const isFlush = suits.every(s=>s===suits[0]);
+      let isStraight = true;
+      for(let i=1;i<5;i++){
+        if(ranks[i]!==ranks[i-1]+1){ isStraight=false; break;}
+      }
+      // A-10-J-Q-K etc; we ignore wheel straight for simplicity
+      const counts = {};
+      for(const r of ranks){
+        counts[r]=(counts[r]||0)+1;
+      }
+      const values = Object.values(counts).sort((a,b)=>b-a);
+      const has4 = values[0]===4;
+      const has3 = values[0]===3;
+      const pairs = values.filter(v=>v===2).length;
+
+      const isRoyal = isFlush && isStraight && ranks[0]===10;
+
+      if (isRoyal) return {name:"Royal Flush",mult:100};
+      if (isFlush && isStraight) return {name:"Straight Flush",mult:50};
+      if (has4) return {name:"Four of a Kind",mult:25};
+      if (has3 && pairs===1) return {name:"Full House",mult:9};
+      if (isFlush) return {name:"Flush",mult:6};
+      if (isStraight) return {name:"Straight",mult:4};
+      if (has3) return {name:"Three of a Kind",mult:3};
+      if (pairs===2) return {name:"Two Pair",mult:2};
+      if (pairs===1){
+        // Jacks or Better
+        let pairRank = parseInt(Object.keys(counts).find(k=>counts[k]===2),10);
+        if (pairRank>=11) return {name:"Jacks or Better",mult:1};
+      }
+      return {name:"No Win",mult:0};
+    }
+
+    vpDealBtn.addEventListener("click", () => {
+      if (balance < bet) {
+        setGlobalMessage("Not enough balance for that bet.", "#ff9f9f");
+        return;
+      }
+      balance -= bet;
+      totalRounds++;
+      vpState.deck = createDeck();
+      vpState.hand = [];
+      for(let i=0;i<5;i++) vpState.hand.push(vpState.deck.pop());
+      vpState.held = [false,false,false,false,false];
+      vpState.inRound = true;
+      vpState.hasDealt = true;
+      vpState.betAmount = bet;
+      vpStatusEl.textContent = "Choose cards to hold, then Draw.";
+      vpHandNameEl.textContent = "";
+      vpDrawBtn.disabled = false;
+      renderPokerHand();
+      updateGlobalUI();
+    });
+
+    vpDrawBtn.addEventListener("click", () => {
+      if (!vpState.inRound || !vpState.hasDealt) return;
+      // Replace unheld cards
+      for(let i=0;i<5;i++){
+        if (!vpState.held[i]) {
+          vpState.hand[i]=vpState.deck.pop();
+        }
+      }
+      vpState.inRound = false;
+      vpState.hasDealt = false;
+      vpDrawBtn.disabled = true;
+      renderPokerHand();
+      const res = evaluatePokerHand(vpState.hand);
+      vpHandNameEl.textContent = res.name;
+      if (res.mult>0){
+        const win = vpState.betAmount * res.mult;
+        balance += win;
+        vpStatusEl.textContent = `You win ${win} (x${res.mult}).`;
+        setGlobalMessage("Poker win: " + res.name, "#9dffb0");
+      } else {
+        vpStatusEl.textContent = "No winning hand.";
+        setGlobalMessage("No win in Poker.", "#ffcf8d");
+      }
+      bestBalance = Math.max(bestBalance,balance);
+      updateGlobalUI();
+    });
+
+    /***********************
+     * SLOTS
+     ***********************/
+    const slotR1 = document.getElementById("slot-r1");
+    const slotR2 = document.getElementById("slot-r2");
+    const slotR3 = document.getElementById("slot-r3");
+    const slotsStatusEl = document.getElementById("slots-status");
+    const slotsSpinBtn = document.getElementById("slots-spin");
+
+    const symbols = ["🍒","⭐","💎","🔥","🍀","💀"];
+
+    function resetSlots() {
+      slotR1.textContent = "?";
+      slotR2.textContent = "?";
+      slotR3.textContent = "?";
+      slotsStatusEl.textContent = "";
+    }
+
+    function spinSlots() {
+      const s1 = symbols[Math.floor(Math.random()*symbols.length)];
+      const s2 = symbols[Math.floor(Math.random()*symbols.length)];
+      const s3 = symbols[Math.floor(Math.random()*symbols.length)];
+      slotR1.textContent = s1;
+      slotR2.textContent = s2;
+      slotR3.textContent = s3;
+      return [s1,s2,s3];
+    }
+
+    function slotsPayout(symbolsArr) {
+      const [a,b,c]=symbolsArr;
+      if (a===b && b===c){
+        if (a==="💎") return {mult:20, text:"Triple Diamonds! Huge win."};
+        if (a==="🔥") return {mult:10, text:"Triple Fire!"};
+        if (a==="🍀") return {mult:8, text:"Triple Clovers!"};
+        if (a==="⭐") return {mult:6, text:"Triple Stars!"};
+        if (a==="🍒") return {mult:4, text:"Triple Cherries!"};
+        if (a==="💀") return {mult:1, text:"Triple Skulls... at least it's something."};
+      }
+      // small win for two-of-a-kind
+      if (a===b || b===c || a===c){
+        return {mult:2, text:"Two-of-a-kind! Small win."};
+      }
+      return {mult:0, text:"No match."};
+    }
+
+    slotsSpinBtn.addEventListener("click", () => {
+      if (balance < bet) {
+        setGlobalMessage("Not enough balance for that bet.", "#ff9f9f");
+        return;
+      }
+      balance -= bet;
+      totalRounds++;
+      updateGlobalUI();
+
+      const result = spinSlots();
+      const payout = slotsPayout(result);
+      if (payout.mult>0){
+        const win = bet * payout.mult;
+        balance += win;
+        slotsStatusEl.textContent = `${payout.text} You win ${win} (x${payout.mult}).`;
+        setGlobalMessage("Slot win!", "#9dffb0");
+      } else {
+        slotsStatusEl.textContent = payout.text;
+        setGlobalMessage("No win on Slots.", "#ffcf8d");
+      }
+      bestBalance = Math.max(bestBalance,balance);
+      updateGlobalUI();
+    });
+
+    /***********************
+     * PACHINKO
+     ***********************/
+    const pachinkoCanvas = document.getElementById("pachinkoCanvas");
+    const pCtx = pachinkoCanvas.getContext("2d");
+    const pachinkoDropBtn = document.getElementById("pachinko-drop");
+    const pachinkoResetBtn = document.getElementById("pachinko-reset");
+    const pachinkoStatusEl = document.getElementById("pachinko-status");
+
+    const WIDTH = pachinkoCanvas.width;
+    const HEIGHT = pachinkoCanvas.height;
+    const LEFT_WALL = 60;
+    const RIGHT_WALL = WIDTH - 60;
+    const TOP_OFFSET = 80;
+    const BOTTOM_LINE = HEIGHT - 80;
+    const PEG_RADIUS = 6;
+    const BALL_RADIUS = 8;
+    const GRAVITY = 600;
+
+    let pegs = [];
+    let slots = [];
+    let pBall = null; // {x,y,vx,vy}
+
+    function buildPegs() {
+      pegs = [];
+      const rows = 7;
+      const rowSpacing = 60;
+      for (let row=0; row<rows; row++){
+        const y = TOP_OFFSET + row*rowSpacing;
+        const cols = 9;
+        const colSpacing = (RIGHT_WALL-LEFT_WALL)/(cols-1);
+        const offset = (row%2===0)?0:colSpacing/2;
+        for(let c=0;c<cols;c++){
+          const x = LEFT_WALL + c*colSpacing + offset;
+          if (x<LEFT_WALL+15 || x>RIGHT_WALL-15) continue;
+          pegs.push({x,y});
+        }
+      }
+    }
+
+    function buildSlots() {
+      slots = [];
+      const slotCount = 8;
+      const slotWidth = (RIGHT_WALL-LEFT_WALL)/slotCount;
+      const multipliers = [0,0.3,0.7,1,1.5,2,3,0];
+      for(let i=0;i<slotCount;i++){
+        const x = LEFT_WALL + i*slotWidth;
+        slots.push({x,width:slotWidth,mult:multipliers[i]});
+      }
+    }
+
+    function pachinkoResetBall() {
+      pBall = null;
+      pachinkoStatusEl.textContent = "";
+    }
+
+    pachinkoResetBtn.addEventListener("click", () => {
+      pachinkoResetBall();
+    });
+
+    pachinkoDropBtn.addEventListener("click", () => {
+      if (currentGame!=="pachinko") {
+        switchGame("pachinko");
+      }
+      if (pBall || balance < bet) {
+        if (balance < bet) {
+          setGlobalMessage("Not enough balance for that bet.", "#ff9f9f");
+        }
+        return;
+      }
+      balance -= bet;
+      totalRounds++;
+      const spawnX = (LEFT_WALL+RIGHT_WALL)/2 + (Math.random()*80-40);
+      pBall = {
+        x: spawnX,
+        y: 40,
+        vx: (Math.random()*80-40),
+        vy: 0
+      };
+      pachinkoStatusEl.textContent = "Ball dropped...";
+      setGlobalMessage("Pachinko ball dropped.", "#f5f5f5");
+      updateGlobalUI();
+    });
+
+    function updatePachinkoBall(dt) {
+      if (!pBall) return;
+      pBall.vy += GRAVITY*dt;
+      pBall.x += pBall.vx*dt;
+      pBall.y += pBall.vy*dt;
+
+      if (pBall.x-BALL_RADIUS<LEFT_WALL){
+        pBall.x = LEFT_WALL + BALL_RADIUS;
+        pBall.vx = -pBall.vx*0.85;
+      } else if (pBall.x+BALL_RADIUS>RIGHT_WALL){
+        pBall.x = RIGHT_WALL - BALL_RADIUS;
+        pBall.vx = -pBall.vx*0.85;
+      }
+
+      for(const peg of pegs){
+        const dx = pBall.x - peg.x;
+        const dy = pBall.y - peg.y;
+        const dist = Math.hypot(dx,dy);
+        const minDist = BALL_RADIUS + PEG_RADIUS;
+        if (dist<minDist && dist>0){
+          const nx = dx/dist;
+          const ny = dy/dist;
+          const overlap = minDist-dist;
+          pBall.x += nx*overlap;
+          pBall.y += ny*overlap;
+          const dot = pBall.vx*nx + pBall.vy*ny;
+          pBall.vx -= 2*dot*nx;
+          pBall.vy -= 2*dot*ny;
+          pBall.vx *= 0.9;
+          pBall.vy *= 0.9;
+        }
+      }
+
+      if (pBall.y - BALL_RADIUS > BOTTOM_LINE){
+        const slotCount = slots.length;
+        const slotWidth = (RIGHT_WALL-LEFT_WALL)/slotCount;
+        let index = Math.floor((pBall.x-LEFT_WALL)/slotWidth);
+        if (index<0) index=0;
+        if (index>=slotCount) index=slotCount-1;
+        const slot = slots[index];
+        const win = Math.round(bet * slot.mult);
+        balance += win;
+        if (slot.mult===0){
+          pachinkoStatusEl.textContent = "Dead slot. You lost your bet.";
+          setGlobalMessage("Pachinko dead slot.", "#ff9f9f");
+        } else if (slot.mult<1){
+          pachinkoStatusEl.textContent = `Weak slot (${slot.mult}x). You got ${win} back from a bet of ${bet}.`;
+          setGlobalMessage("Weak Pachinko slot.", "#ffcf8d");
+        } else {
+          pachinkoStatusEl.textContent = `Nice! ${slot.mult}x – you won ${win} from a bet of ${bet}.`;
+          setGlobalMessage("Pachinko win!", "#9dffb0");
+        }
+        pBall = null;
+        bestBalance = Math.max(bestBalance,balance);
+        updateGlobalUI();
+      }
+    }
+
+    function drawPachinkoBackground() {
+      const g = pCtx.createRadialGradient(
+        WIDTH/2, HEIGHT*0.2, 0,
+        WIDTH/2, HEIGHT*0.2, WIDTH
+      );
+      g.addColorStop(0,"#25245b");
+      g.addColorStop(0.5,"#0a0a1a");
+      g.addColorStop(1,"#020208");
+      pCtx.fillStyle = g;
+      pCtx.fillRect(0,0,WIDTH,HEIGHT);
+
+      pCtx.fillStyle = "rgba(0,0,0,0.5)";
+      pCtx.fillRect(0,0,LEFT_WALL,HEIGHT);
+      pCtx.fillRect(RIGHT_WALL,0,WIDTH-RIGHT_WALL,HEIGHT);
+    }
+
+    function drawPegs() {
+      for(const peg of pegs){
+        const g = pCtx.createRadialGradient(peg.x-2,peg.y-3,0,peg.x,peg.y,PEG_RADIUS);
+        g.addColorStop(0,"#ffffff");
+        g.addColorStop(1,"#6fd5ff");
+        pCtx.beginPath();
+        pCtx.arc(peg.x,peg.y,PEG_RADIUS,0,Math.PI*2);
+        pCtx.fillStyle=g;
+        pCtx.fill();
+        pCtx.strokeStyle="#021015";
+        pCtx.lineWidth=1;
+        pCtx.stroke();
+      }
+    }
+
+    function drawSlots() {
+      const slotCount = slots.length;
+      const slotWidth = (RIGHT_WALL-LEFT_WALL)/slotCount;
+      pCtx.save();
+      pCtx.textAlign="center";
+      pCtx.textBaseline="top";
+
+      for(let i=0;i<slotCount;i++){
+        const slot=slots[i];
+        const x=slot.x;
+        const y=BOTTOM_LINE;
+        const m=slot.mult;
+        const centerX = x + slotWidth/2;
+        let color;
+        if(m===0) color="#3b1020";
+        else if(m<1) color="#3b2b10";
+        else if(m<=2) color="#103b28";
+        else color="#163b5a";
+
+        pCtx.fillStyle=color;
+        pCtx.fillRect(x+2,y,slotWidth-4,HEIGHT-y-10);
+        pCtx.strokeStyle="rgba(255,255,255,0.2)";
+        pCtx.lineWidth=1;
+        pCtx.strokeRect(x+2,y,slotWidth-4,HEIGHT-y-10);
+
+        pCtx.fillStyle="#f5f5f5";
+        pCtx.font="12px system-ui";
+        pCtx.fillText(m+"x",centerX,y+4);
+      }
+
+      pCtx.strokeStyle="rgba(255,255,255,0.3)";
+      pCtx.lineWidth=2;
+      pCtx.beginPath();
+      pCtx.moveTo(LEFT_WALL,BOTTOM_LINE);
+      pCtx.lineTo(RIGHT_WALL,BOTTOM_LINE);
+      pCtx.stroke();
+      pCtx.restore();
+    }
+
+    function drawFrame() {
+      pCtx.save();
+      pCtx.strokeStyle="rgba(255,255,255,0.3)";
+      pCtx.lineWidth=3;
+      pCtx.strokeRect(LEFT_WALL,40,RIGHT_WALL-LEFT_WALL,BOTTOM_LINE-40);
+      pCtx.restore();
+    }
+
+    function drawBall() {
+      if(!pBall) return;
+      pCtx.save();
+      const g = pCtx.createRadialGradient(pBall.x-4,pBall.y-6,0,pBall.x,pBall.y,BALL_RADIUS);
+      g.addColorStop(0,"#fffdf5");
+      g.addColorStop(1,"#ffc96a");
+      pCtx.beginPath();
+      pCtx.arc(pBall.x,pBall.y,BALL_RADIUS,0,Math.PI*2);
+      pCtx.fillStyle=g;
+      pCtx.fill();
+      pCtx.strokeStyle="#000";
+      pCtx.lineWidth=2;
+      pCtx.stroke();
+      pCtx.restore();
+    }
+
+    function updatePachinko(dt) {
+      updatePachinkoBall(dt);
+      pCtx.clearRect(0,0,WIDTH,HEIGHT);
+      drawPachinkoBackground();
+      drawSlots();
+      drawPegs();
+      drawFrame();
+      drawBall();
+    }
+
+    /***********************
+     * MAIN LOOP
+     ***********************/
+    let lastTime = 0;
+    function loop(timestamp) {
+      if(!lastTime) lastTime = timestamp;
+      const dt = Math.min((timestamp-lastTime)/1000,0.033);
+      lastTime = timestamp;
+
+      // Only pachinko needs animation/update
+      if (currentGame === "pachinko") {
+        updatePachinko(dt);
+      } else {
+        // Still draw a paused board so it doesn't look blank
+        pCtx.clearRect(0,0,WIDTH,HEIGHT);
+        drawPachinkoBackground();
+        drawSlots();
+        drawPegs();
+        drawFrame();
+        drawBall();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    // Init
+    buildPegs();
+    buildSlots();
+    resetBlackjack();
+    resetPoker();
+    resetSlots();
+    updateGlobalUI();
+    setGlobalMessage("Pick a game and place your bets.");
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
